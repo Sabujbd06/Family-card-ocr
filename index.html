@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্যামিলি কার্ড জরিপ সহকারী - প্রো OCR (v5)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Colorful Light Mode (Default) */
+        :root[data-theme="light"] {
+            --bg: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fdf2f8 100%);
+            --card: rgba(255, 255, 255, 0.94);
+            --header-bg: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
+            --header-text: #ffffff;
+            --header-sub: #e0f2fe;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #bae6fd;
+            --input-bg: #f8fafc;
+            --input-border: #cbd5e1;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --teal: #0d9488;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --orange: #ea580c;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+            --badge-bg: linear-gradient(135deg, #0ea5e9, #6366f1);
+            --doc-type-bg: #e0f2fe;
+            --doc-type-text: #0369a1;
+            --footer-bg: rgba(255, 255, 255, 0.7);
+            --drop-bg: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+            --drop-border: #38bdf8;
+        }
+
+        /* Sleek Dark Mode */
+        :root[data-theme="dark"] {
+            --bg: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card: rgba(30, 41, 59, 0.95);
+            --header-bg: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+            --header-text: #f8fafc;
+            --header-sub: #cbd5e1;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --input-bg: #0f172a;
+            --input-border: #475569;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --teal: #14b8a6;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --orange: #f97316;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+            --badge-bg: linear-gradient(135deg, #6366f1, #a855f7);
+            --doc-type-bg: #1e3a8a;
+            --doc-type-text: #bfdbfe;
+            --footer-bg: rgba(15, 23, 42, 0.75);
+            --drop-bg: rgba(15, 23, 42, 0.65);
+            --drop-border: #6366f1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Bengali', sans-serif; }
+        body {
+            background: var(--bg);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 14px;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container { max-width: 620px; width: 100%; margin: 0 auto; flex: 1; }
+        
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 14px 16px;
+            background: var(--header-bg);
+            color: var(--header-text);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        header h1 { font-size: 19px; font-weight: 700; line-height: 1.25; }
+        header p { font-size: 12.5px; color: var(--header-sub); margin-top: 2px; }
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .btn-pill {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 7px 12px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+            backdrop-filter: blur(6px);
+        }
+        .btn-pill:hover { background: rgba(255, 255, 255, 0.32); transform: translateY(-1px); }
+        .btn-pill.saved { background: #16a34a; border-color: #4ade80; }
+
+        /* API Box */
+        #apiBox {
+            display: none;
+            background: var(--card);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        #apiBox.show { display: block; }
+        .api-row { display: flex; gap: 8px; margin-top: 8px; }
+        .api-row input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text);
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+        }
+        .api-row input:focus { border-color: var(--primary); }
+        .api-row button {
+            background: linear-gradient(135deg, #0d9488, #2563eb);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Upload Zone */
+        .upload-card {
+            background: var(--drop-bg);
+            border: 2px dashed var(--drop-border);
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: center;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+            transition: 0.2s;
+        }
+        .upload-card.dragover { transform: scale(1.01); border-color: var(--pink); }
+        .upload-icon { font-size: 34px; margin-bottom: 4px; }
+        .upload-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+        .upload-sub { font-size: 13px; color: var(--muted); margin-top: 3px; margin-bottom: 12px; }
+
+        /* Photocopy / Low-Clarity Mode Toggle */
+        .enhance-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .enhance-toggle input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+
+        .action-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-action {
+            flex: 1;
+            min-width: 145px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #fff;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            text-decoration: none;
+            user-select: none;
+        }
+        .btn-action:hover { transform: translateY(-1px); opacity: 0.95; }
+        .btn-action:active { transform: translateY(1px); }
+        .btn-upload { background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%); }
+        .btn-camera { background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); }
+
+        /* Hidden file inputs using accessibility-friendly CSS */
+        .file-input-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Status Bar */
+        #status {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+        #status.loading { display: block; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+        #status.error { display: block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        #status.success { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+        /* Summary Bar */
+        .summary-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .summary-bar.show { display: flex; }
+        .summary-count { font-size: 14px; font-weight: 700; color: var(--primary); }
+        .summary-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-excel {
+            background: linear-gradient(135deg, #16a34a, #0d9488);
+            color: #fff;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-clear-all {
+            background: rgba(220, 38, 38, 0.12);
+            color: var(--danger);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Member Cards List */
+        #membersList { display: flex; flex-direction: column; gap: 14px; }
+        .member-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+            transition: 0.2s;
+        }
+        .member-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .member-thumb {
+            width: 68px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+        }
+        .member-meta { flex: 1; }
+        .member-badge {
+            display: inline-block;
+            background: var(--badge-bg);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 99px;
+            margin-bottom: 3px;
+        }
+        .member-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+        .member-status { font-size: 12px; color: var(--muted); }
+        .member-status.err { color: var(--danger); font-weight: 600; }
+        .header-right-btns { display: flex; gap: 6px; align-items: center; }
+        .btn-copy-all-member {
+            background: linear-gradient(135deg, #f97316, #db2777);
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-copy-all-member.copied { background: var(--success); }
+        .btn-remove {
+            background: rgba(100, 116, 139, 0.15);
+            color: var(--muted);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-remove:hover { background: rgba(220, 38, 38, 0.18); color: var(--danger); }
+
+        /* Retry Button */
+        .retry-box {
+            display: none;
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(220, 38, 38, 0.08);
+            border: 1px dashed rgba(220, 38, 38, 0.35);
+            text-align: center;
+        }
+        .retry-box.show { display: block; }
+        .btn-retry {
+            background: linear-gradient(135deg, #ea580c, #dc2626);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: 0.2s;
+        }
+        .btn-retry:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        /* Static Doc Type Display (No Copy Button) */
+        .doc-type-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--doc-type-bg);
+            color: var(--doc-type-text);
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .field { margin-bottom: 10px; }
+        .field:last-child { margin-bottom: 0; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+        .input-group { display: flex; gap: 8px; }
+        .input-group input {
+            flex: 1;
+            padding: 9px 11px;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            background: var(--input-bg);
+            outline: none;
+        }
+        .btn-copy {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .btn-copy:hover { background: var(--primary-hover); }
+        .btn-copy.copied { background: var(--success); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            padding: 14px 10px;
+            font-size: 13px;
+            color: var(--muted);
+            background: var(--footer-bg);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(6px);
+            line-height: 1.6;
+        }
+        footer strong { color: var(--primary); }
+        footer a { color: var(--teal); text-decoration: none; font-weight: 700; }
+        footer a:hover { text-decoration: underline; }
+        .last-updated {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 11.5px;
+            color: var(--muted);
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>✨ ফ্যামিলি কার্ড জরিপ সহকারী</h1>
+            <p>অস্পষ্ট ফটোকপি • একাধিক NID/জন্ম সনদ • ১-ক্লিকে কপি</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="themeToggleBtn" class="btn-pill" title="ডার্ক/কালারফুল মোড">🌙 ডার্ক</button>
+            <button type="button" id="apiToggleBtn" class="btn-pill">🔑 API কী</button>
+        </div>
+    </header>
+
+    <div id="apiBox">
+        <label style="font-size:13px; font-weight:600;">আপনার Gemini API Key (ব্রাউজারে সেভ থাকবে):</label>
+        <div class="api-row">
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+            <button type="button" id="saveApiBtn">সেভ</button>
+        </div>
+    </div>
+
+    <div class="upload-card" id="dropZone">
+        <input type="file" id="multiFileInput" accept="image/*" multiple class="file-input-hidden">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="file-input-hidden">
+        <div class="upload-icon">👨‍👩‍👧‍👦</div>
+        <div class="upload-title">এক বা একাধিক NID / জন্ম সনদের ছবি দিন</div>
+        <div class="upload-sub">ফটোকপি বা অস্পষ্ট ছবিও ভালোভাবে পড়তে নিচের মোডটি চালু রাখুন</div>
+
+        <label class="enhance-toggle">
+            <input type="checkbox" id="enhanceMode" checked>
+            <span>✨ ফটোকপি / অস্পষ্ট ছবি ক্লিয়ার মোড (হাই-রেজুলেশন + কনট্রাস্ট)</span>
+        </label>
+
+        <div class="action-buttons">
+            <label for="multiFileInput" class="btn-action btn-upload">📁 একাধিক ছবি আপলোড</label>
+            <label for="cameraInput" class="btn-action btn-camera">📷 ক্যামেরায় ছবি তুলুন</label>
+        </div>
+    </div>
+
+    <div id="status"></div>
+
+    <div class="summary-bar" id="summaryBar">
+        <div class="summary-count" id="summaryCount">মোট সদস্য: 0 জন</div>
+        <div class="summary-btns">
+            <button type="button" class="btn-excel" id="copyAllExcelBtn">📊 সবার তথ্য Excel-এর জন্য কপি</button>
+            <button type="button" class="btn-clear-all" id="clearAllBtn">সব ক্লিয়ার</button>
+        </div>
+    </div>
+
+    <div id="membersList"></div>
+</div>
+
+<footer>
+    Developed by <strong>MD SABUJ HOSSAIN (MSabuj)</strong><br>
+    Dhamrai, Dhaka | <a href="tel:+8801911993367">+8801911993367</a><br>
+    <span class="last-updated">সর্বশেষ আপডেট: ২১ ডিসেম্বর ২০২৬, রাত ১১:০৯ (BST)</span>
+</footer>
+
+<script>
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const apiToggleBtn = document.getElementById('apiToggleBtn');
+    const apiBox = document.getElementById('apiBox');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const dropZone = document.getElementById('dropZone');
+    const multiFileInput = document.getElementById('multiFileInput');
+    const cameraInput = document.getElementById('cameraInput');
+    const enhanceMode = document.getElementById('enhanceMode');
+    const statusEl = document.getElementById('status');
+    const summaryBar = document.getElementById('summaryBar');
+    const summaryCount = document.getElementById('summaryCount');
+    const copyAllExcelBtn = document.getElementById('copyAllExcelBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const membersList = document.getElementById('membersList');
+
+    let memberCounter = 0;
+    const extractedDataMap = {};
+    const fileStoreMap = {};
+
+    // Helper: Force DOB into DD/MM/YYYY format (e.g., "28 Mar 2006" -> "28/03/2006")
+    function formatDob(rawDob) {
+        if (!rawDob) return '';
+        let str = String(rawDob).trim();
+
+        const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (slashMatch) {
+            return `${slashMatch[1].padStart(2, '0')}/${slashMatch[2].padStart(2, '0')}/${slashMatch[3]}`;
+        }
+
+        const months = {
+            jan: '01', january: '01',
+            feb: '02', february: '02',
+            mar: '03', march: '03',
+            apr: '04', april: '04',
+            may: '05',
+            jun: '06', june: '06',
+            jul: '07', july: '07',
+            aug: '08', august: '08',
+            sep: '09', sept: '09', september: '09',
+            oct: '10', october: '10',
+            nov: '11', november: '11',
+            dec: '12', december: '12'
+        };
+        const textMatch = str.match(/(\d{1,2})\s+([a-zA-Z]+)[,\s]+(\d{4})/);
+        if (textMatch) {
+            const day = textMatch[1].padStart(2, '0');
+            const mKey = textMatch[2].toLowerCase();
+            const month = months[mKey] || textMatch[2];
+            const year = textMatch[3];
+            return `${day}/${month}/${year}`;
+        }
+        return str;
+    }
+
+    // Theme Setup
+    const savedTheme = localStorage.getItem('app_theme') || 'light';
+    setTheme(savedTheme);
+    themeToggleBtn.addEventListener('click', () => {
+        const next = htmlEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        setTheme(next);
+    });
+    function setTheme(theme) {
+        htmlEl.setAttribute('data-theme', theme);
+        localStorage.setItem('app_theme', theme);
+        themeToggleBtn.textContent = theme === 'light' ? '🌙 ডার্ক' : '🎨 কালারফুল';
+    }
+
+    // Load saved API key
+    let apiKey = localStorage.getItem('gemini_api_key') || '';
+    if (apiKey) {
+        apiKeyInput.value = apiKey;
+        apiToggleBtn.classList.add('saved');
+        apiToggleBtn.textContent = '✅ API সেভড';
+    } else {
+        apiBox.classList.add('show');
+    }
+
+    apiToggleBtn.addEventListener('click', () => apiBox.classList.toggle('show'));
+
+    saveApiBtn.addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        if (!key) return alert('দয়া করে একটি সঠিক API Key দিন।');
+        apiKey = key;
+        localStorage.setItem('gemini_api_key', key);
+        apiToggleBtn.classList.add('saved');
+        apiToggleBtn.textContent = '✅ API সেভড';
+        apiBox.classList.remove('show');
+        showStatus('API Key সেভ হয়েছে! এখন এক বা একাধিক ছবি দিন।', 'success');
+    });
+
+    // File Inputs Change Events
+    multiFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+            handleMultipleImages(Array.from(e.target.files));
+            multiFileInput.value = '';
+        }
+    });
+
+    cameraInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+            handleMultipleImages(Array.from(e.target.files));
+            cameraInput.value = '';
+        }
+    });
+
+    // Drag & Drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+        if (files.length > 0) handleMultipleImages(files);
+    });
+
+    // Paste (Ctrl+V) anywhere on page
+    window.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const files = [];
+        for (let item of items) {
+            if (item.type.startsWith('image/')) {
+                const f = item.getAsFile();
+                if (f) files.push(f);
+            }
+        }
+        if (files.length > 0) handleMultipleImages(files);
+    });
+
+    function updateSummary() {
+        const count = membersList.children.length;
+        if (count > 0) {
+            summaryBar.classList.add('show');
+            summaryCount.textContent = `মোট সদস্য: ${count} জন`;
+        } else {
+            summaryBar.classList.remove('show');
+            memberCounter = 0;
+        }
+    }
+
+    clearAllBtn.addEventListener('click', () => {
+        membersList.innerHTML = '';
+        for (const k in extractedDataMap) delete extractedDataMap[k];
+        for (const k in fileStoreMap) delete fileStoreMap[k];
+        statusEl.style.display = 'none';
+        updateSummary();
+    });
+
+    copyAllExcelBtn.addEventListener('click', () => {
+        const rows = [['যাচাইকরণের ধরন', 'নাম (বাংলা)', 'নাম (ইংরেজি)', 'পিতার নাম (বাংলা)', 'পিতার নাম (ইংরেজি)', 'মাতার নাম (বাংলা)', 'মাতার নাম (ইংরেজি)', 'আইডি নম্বর', 'জন্ম তারিখ']];
+        Object.values(extractedDataMap).forEach(d => {
+            rows.push([
+                d.doc_type || '',
+                d.name_bn || '',
+                d.name_en || '',
+                d.father_bn || '',
+                d.isFirst ? (d.father_en || '') : '',
+                d.mother_bn || '',
+                d.isFirst ? (d.mother_en || '') : '',
+                d.id_number || '',
+                d.dob || ''
+            ]);
+        });
+        if (rows.length <= 1) return;
+        const tsv = rows.map(r => r.join('	')).join('
+');
+        navigator.clipboard.writeText(tsv);
+        const old = copyAllExcelBtn.textContent;
+        copyAllExcelBtn.textContent = '✅ Excel-এর জন্য কপি হয়েছে!';
+        setTimeout(() => { copyAllExcelBtn.textContent = old; }, 1600);
+    });
+
+    function showStatus(msg, type) {
+        statusEl.textContent = msg;
+        statusEl.className = type;
+    }
+
+    // Smart Image Processor
+    function prepareImage(file, enhance = true) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    const maxWidth = enhance ? 1800 : 1200;
+                    const quality = enhance ? 0.90 : 0.80;
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    if (enhance) {
+                        ctx.filter = 'contrast(1.28) brightness(1.04) saturate(0.85)';
+                    }
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+                };
+                img.onerror = reject;
+            };
+            reader.onerror = reject;
+        });
+    }
+
+    async function handleMultipleImages(files) {
+        if (!apiKey) {
+            apiBox.classList.add('show');
+            showStatus('আগে আপনার Gemini API Key সেভ করুন!', 'error');
+            return;
+        }
+
+        const isEnhanced = enhanceMode.checked;
+        showStatus(`⚡ ${files.length} টি ছবি ${isEnhanced ? '(ক্লিয়ার মোডে) ' : ''}প্রসেস হচ্ছে...`, 'loading');
+        await Promise.all(files.map(file => createAndProcessCard(file, isEnhanced)));
+        showStatus(`✅ কাজ সম্পন্ন! নিচে থেকে তথ্য কপি করুন।`, 'success');
+    }
+
+    function createAndProcessCard(file, isEnhanced) {
+        memberCounter++;
+        const cardId = `member-${memberCounter}-${Date.now()}`;
+        const indexNum = memberCounter;
+        const isFirst = (indexNum === 1);
+
+        fileStoreMap[cardId] = { file, isFirst };
+
+        const card = document.createElement('div');
+        card.className = 'member-card';
+        card.id = cardId;
+        card.innerHTML = `
+            <div class="member-header">
+                <img class="member-thumb" src="" alt="Card">
+                <div class="member-meta">
+                    <span class="member-badge">সদস্য #${indexNum}${isFirst ? ' (প্রধান)' : ''}</span>
+                    <div class="member-title">তথ্য পড়া হচ্ছে...</div>
+                    <div class="member-status">${isEnhanced ? '✨ ফটোকপি ক্লিয়ার করে পড়া হচ্ছে...' : 'অটো-রিড চলছে...'}</div>
+                </div>
+                <div class="header-right-btns">
+                    <button type="button" class="btn-copy-all-member" title="এই সদস্যের সব তথ্য কপি" onclick="copyMemberAll('${cardId}', this)" style="display:none;">সব কপি</button>
+                    <button type="button" class="btn-remove" title="মুছে ফেলুন" onclick="removeCard('${cardId}')">✕</button>
+                </div>
+            </div>
+            <div class="retry-box">
+                <div class="retry-msg" style="font-size:12.5px; color:var(--danger); font-weight:600;"></div>
+                <button type="button" class="btn-retry" onclick="retryCard('${cardId}')">🔄 আবার চেষ্টা করুন (Retry)</button>
+            </div>
+            <div class="member-fields"></div>
+        `;
+        membersList.appendChild(card);
+        updateSummary();
+
+        return runOcrOnCard(cardId, file, isEnhanced, isFirst);
+    }
+
+    window.retryCard = function(cardId) {
+        const stored = fileStoreMap[cardId];
+        if (!stored || !stored.file) {
+            alert('দুঃখিত, ছবিটি পাওয়া যায়নি। দয়া করে আবার আপলোড করুন।');
+            return;
+        }
+        if (!apiKey) {
+            apiBox.classList.add('show');
+            showStatus('আগে আপনার Gemini API Key সেভ করুন!', 'error');
+            return;
+        }
+        const isEnhanced = enhanceMode.checked;
+        runOcrOnCard(cardId, stored.file, isEnhanced, stored.isFirst);
+    };
+
+    async function runOcrOnCard(cardId, file, isEnhanced, isFirst) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        const titleEl = card.querySelector('.member-title');
+        const statusTextEl = card.querySelector('.member-status');
+        const retryBox = card.querySelector('.retry-box');
+        const retryMsg = card.querySelector('.retry-msg');
+        const fieldsContainer = card.querySelector('.member-fields');
+        const copyAllBtn = card.querySelector('.btn-copy-all-member');
+
+        titleEl.textContent = 'তথ্য পড়া হচ্ছে...';
+        statusTextEl.textContent = isEnhanced ? '✨ ফটোকপি ক্লিয়ার করে পড়া হচ্ছে...' : 'অটো-রিড চলছে...';
+        statusTextEl.classList.remove('err');
+        retryBox.classList.remove('show');
+        copyAllBtn.style.display = 'none';
+        fieldsContainer.innerHTML = '';
+
+        try {
+            const processed = await prepareImage(file, isEnhanced);
+            card.querySelector('.member-thumb').src = processed.dataUrl;
+
+            const prompt = isFirst
+                ? [
+                    'এই ছবিটি বাংলাদেশের একটি জাতীয় পরিচয়পত্র (NID) অথবা জন্ম নিবন্ধন সনদ—যা আসল অথবা ফটোকপি / কিছুটা অস্পষ্ট / কম ক্লিয়ার হতে পারে।',
+                    'খুব মনোযোগ দিয়ে প্রতিটি অক্ষর ও সংখ্যা যাচাই করে নিচের JSON ফরম্যাটে উত্তর দাও। পিতার নাম এবং মাতার নাম বাংলায় যেমন আছে তার ইংরেজি অনুবাদ/Google Translate বানান (যেমন: মোঃ রফিকুল ইসলাম -> Md. Rafiqul Islam) অবশ্যই father_en ও mother_en ফিল্ডে দেবে। শুধুমাত্র একটি ভ্যালিড JSON অবজেক্ট দাও, অন্য কোনো কথা লিখবে না:',
+                    '{',
+                    '  "doc_type": "NID অথবা জন্ম নিবন্ধন",',
+                    '  "name_bn": "সম্পূর্ণ নাম বাংলায় (অস্পষ্ট হলে সবচেয়ে কাছাকাছি সঠিক বানান দাও, না থাকলে ফাঁকা)",',
+                    '  "name_en": "সম্পূর্ণ নাম ইংরেজিতে (না থাকলে ফাঁকা)",',
+                    '  "father_bn": "পিতার নাম বাংলায় (না থাকলে ফাঁকা)",',
+                    '  "father_en": "পিতার নাম ইংরেজিতে (আইডি কার্ডের বাংলা নামটি Google Translate করলে যেমন হয় সেভাবে দাও)",',
+                    '  "mother_bn": "মাতার নাম বাংলায় (না থাকলে ফাঁকা)",',
+                    '  "mother_en": "মাতার নাম ইংরেজিতে (আইডি কার্ডের বাংলা নামটি Google Translate করলে যেমন হয় সেভাবে দাও)",',
+                    '  "id_number": "শুধুমাত্র ইংরেজি ডিজিটে (স্পেস ছাড়া) NID বা ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর",',
+                    '  "dob": "জন্ম তারিখ অবশ্যই DD/MM/YYYY ফরম্যাটে ইংরেজি ডিজিটে দাও (যেমন: 28 Mar 2006 থাকলে 28/03/2006 লিখবে)"',
+                    '}'
+                ].join('\n')
+                : [
+                    'এই ছবিটি বাংলাদেশের একটি জাতীয় পরিচয়পত্র (NID) অথবা জন্ম নিবন্ধন সনদ—যা আসল অথবা ফটোকপি / কিছুটা অস্পষ্ট / কম ক্লিয়ার হতে পারে।',
+                    'খুব মনোযোগ দিয়ে প্রতিটি অক্ষর ও সংখ্যা যাচাই করে নিচের JSON ফরম্যাটে উত্তর দাও। শুধুমাত্র একটি ভ্যালিড JSON অবজেক্ট দাও, অন্য কোনো কথা লিখবে না:',
+                    '{',
+                    '  "doc_type": "NID অথবা জন্ম নিবন্ধন",',
+                    '  "name_bn": "সম্পূর্ণ নাম বাংলায় (অস্পষ্ট হলে সবচেয়ে কাছাকাছি সঠিক বানান দাও, না থাকলে ফাঁকা)",',
+                    '  "name_en": "সম্পূর্ণ নাম ইংরেজিতে (না থাকলে ফাঁকা)",',
+                    '  "father_bn": "পিতার নাম বাংলায় (না থাকলে ফাঁকা)",',
+                    '  "mother_bn": "মাতার নাম বাংলায় (না থাকলে ফাঁকা)",',
+                    '  "id_number": "শুধুমাত্র ইংরেজি ডিজিটে (স্পেস ছাড়া) NID বা ১৭ ডিজিটের জন্ম নিবন্ধন নম্বর",',
+                    '  "dob": "জন্ম তারিখ অবশ্যই DD/MM/YYYY ফরম্যাটে ইংরেজি ডিজিটে দাও (যেমন: 28 Mar 2006 থাকলে 28/03/2006 লিখবে)"',
+                    '}'
+                ].join('\n');
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inline_data: { mime_type: 'image/jpeg', data: processed.base64 } }
+                        ]
+                    }],
+                    generationConfig: {
+                        response_mime_type: "application/json",
+                        temperature: 0.05
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error?.message || 'API রিকোয়েস্ট ব্যর্থ হয়েছে।');
+            }
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            const data = JSON.parse(text);
+            
+            data.dob = formatDob(data.dob);
+            data.isFirst = isFirst;
+            extractedDataMap[cardId] = data;
+
+            const displayName = data.name_bn || data.name_en || 'নাম পাওয়া যায়নি';
+            titleEl.textContent = displayName;
+            statusTextEl.textContent = '✅ সফলভাবে পড়া হয়েছে';
+            copyAllBtn.style.display = 'inline-block';
+
+            fieldsContainer.innerHTML = `
+                <div class="doc-type-row">
+                    <span>যাচাইকরণের ধরন:</span>
+                    <span>${data.doc_type || 'শনাক্ত হয়েছে'}</span>
+                </div>
+                ${buildField('সম্পূর্ণ নাম (বাংলা)', data.name_bn || '')}
+                ${buildField('সম্পূর্ণ নাম (ইংরেজি)', data.name_en || '')}
+                ${buildField('পিতার নাম (বাংলা)', data.father_bn || '')}
+                ${isFirst ? buildField('পিতার নাম (ইংরেজি)', data.father_en || '') : ''}
+                ${buildField('মাতার নাম (বাংলা)', data.mother_bn || '')}
+                ${isFirst ? buildField('মাতার নাম (ইংরেজি)', data.mother_en || '') : ''}
+                ${buildField('আইডি নম্বর (NID / জন্ম নিবন্ধন)', data.id_number || '')}
+                ${buildField('জন্ম তারিখ (DD/MM/YYYY)', data.dob || '')}
+            `;
+
+        } catch (err) {
+            titleEl.textContent = 'পড়া সম্ভব হয়নি';
+            statusTextEl.textContent = '❌ ত্রুটি হয়েছে';
+            statusTextEl.classList.add('err');
+            retryMsg.textContent = err.message;
+            retryBox.classList.add('show');
+        }
+    }
+
+    function buildField(label, value) {
+        const safeVal = String(value).replace(/"/g, '&quot;');
+        return `
+            <div class="field">
+                <label>${label}</label>
+                <div class="input-group">
+                    <input type="text" value="${safeVal}" readonly>
+                    <button type="button" class="btn-copy" onclick="copyValue(this)">কপি</button>
+                </div>
+            </div>
+        `;
+    }
+
+    window.copyValue = function(btn) {
+        const input = btn.previousElementSibling;
+        if (!input || !input.value) return;
+        navigator.clipboard.writeText(input.value);
+        const old = btn.textContent;
+        btn.textContent = 'কপি ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = old;
+            btn.classList.remove('copied');
+        }, 1200);
+    };
+
+    window.copyMemberAll = function(cardId, btn) {
+        const d = extractedDataMap[cardId];
+        if (!d) return;
+        const lines = [
+            `ধরন: ${d.doc_type || ''}`,
+            `নাম (বাংলা): ${d.name_bn || ''}`,
+            `নাম (ইংরেজি): ${d.name_en || ''}`,
+            `পিতার নাম (বাংলা): ${d.father_bn || ''}`
+        ];
+        if (d.isFirst) {
+            lines.push(`পিতার নাম (ইংরেজি): ${d.father_en || ''}`);
+        }
+        lines.push(`মাতার নাম (বাংলা): ${d.mother_bn || ''}`);
+        if (d.isFirst) {
+            lines.push(`মাতার নাম (ইংরেজি): ${d.mother_en || ''}`);
+        }
+        lines.push(`আইডি নম্বর: ${d.id_number || ''}`);
+        lines.push(`জন্ম তারিখ: ${d.dob || ''}`);
+
+        navigator.clipboard.writeText(lines.join('\n'));
+        const old = btn.textContent;
+        btn.textContent = 'কপি ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = old;
+            btn.classList.remove('copied');
+        }, 1200);
+    };
+
+    window.removeCard = function(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+        delete extractedDataMap[id];
+        delete fileStoreMap[id];
+        updateSummary();
+    };
+</script>
+</body>
+</html>
