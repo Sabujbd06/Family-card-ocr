@@ -492,13 +492,11 @@
         if (!rawDob) return '';
         let str = String(rawDob).trim();
 
-        // Already in DD/MM/YYYY or D/M/YYYY format
         const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
         if (slashMatch) {
             return `${slashMatch[1].padStart(2, '0')}/${slashMatch[2].padStart(2, '0')}/${slashMatch[3]}`;
         }
 
-        // Convert month names (e.g. "28 Mar 2006", "28 March 2006")
         const months = {
             jan: '01', january: '01',
             feb: '02', february: '02',
@@ -534,4 +532,8 @@
     function setTheme(theme) {
         htmlEl.setAttribute('data-theme', theme);
         localStorage.setItem('app_theme', theme);
-        themeToggleBtn.textC
+        themeToggleBtn.textContent = theme === 'light' ? '🌙 ডার্ক' : '🎨 কালারফুল';
+    }
+
+    // Load saved API key
+    let apiKey = localStorage.g
